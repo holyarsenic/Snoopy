@@ -9,16 +9,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/holyarsenic/Chatbot.git"
+    "url": "git+https://github.com/holyarsenic/Snoopy.git"
   },
-  "keywords": [],
+  "keywords": ["AI", "chatbot", "WhatsApp", "GPT-3.5-turbo", "witty", "sarcastic", "humorous", "casual texting style"],
   "author": "holyarsenic",
   "license": "MIT",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/holyarsenic/Chatbot/issues"
+    "url": "https://github.com/holyarsenic/Snoopy/issues"
   },
-  "homepage": "https://github.com/holyarsenic/Chatbot#readme",
+  "homepage": "https://github.com/holyarsenic/Snoopy#readme",
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
