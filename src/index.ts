@@ -1,6 +1,6 @@
 import express from "express";
 import "dotenv/config";
-import pkg from "whatsapp-web.js";
+import pkg, {type Chat, type Message} from "whatsapp-web.js";
 import qrcode from "qrcode-terminal";
 import { generateAIResponse } from "./services/ai.service.js";
 
@@ -15,6 +15,16 @@ let isBotEnabled = true;
 const allowedNumbers = (process.env.ALLOWED_PHONE_NUMBERS || "").split(",").map((n) => n.trim()).filter(Boolean);
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const pendingReplies = new Map<
+  string,
+  {
+    texts: string[];
+    timer: NodeJS.Timeout;
+    lastMsg: Message;
+    chat: Chat;
+  }
+>();
 
 // ON/OFF Control
 app.get("/", (_req, res) => {
@@ -89,15 +99,41 @@ client.on("message_create", async (msg) => {
     const userText = isSelfTest ? msg.body.slice(5).trim() : msg.body;
     if (!userText) return;
 
-    console.log(`[${sender}]: "${userText}"`);
+    console.log(`[${sender}] queued: "${userText}"`);
 
-    await chat.sendStateTyping();
-    await sleep(2500);
+    const existing = pendingReplies.get(sender);
+    if (existing) {
+      clearTimeout(existing.timer);
+      existing.texts.push(userText);
+      existing.lastMsg = msg;
+      existing.chat = chat;
+    } else {
+      pendingReplies.set(sender, {
+        texts: [userText],
+        lastMsg: msg,
+        chat,
+        timer: setTimeout(() => {}, 0),
+      });
+    }
 
-    const reply = await generateAIResponse(sender, userText);
-    await msg.reply(reply);
+    const entry = pendingReplies.get(sender)!;
+    entry.timer = setTimeout(async () => {
+      pendingReplies.delete(sender);
+      try {
+        const combinedText = entry.texts.join("\n");
+        console.log(`[${sender}] processing batch:\n${combinedText}`);
 
-    console.log(`[Replied to ${sender}]: "${reply}"`);
+        await entry.chat.sendStateTyping();
+        await sleep(2000);
+
+        const reply = await generateAIResponse(sender, combinedText);
+        await entry.lastMsg.reply(reply);
+
+        console.log(`[Replied to ${sender}]: "${reply}"`);
+      } catch (err) {
+        console.error("Failed to send batched reply:", err);
+      }
+    }, 4000);
   } catch (error) {
     console.error("Failed to handle message:", error);
   }
