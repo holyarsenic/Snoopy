@@ -59,10 +59,11 @@ client.on("ready", () => {
   console.log(`Allowed numbers: ${allowedNumbers.join(", ") || "All"}\n`);
 });
 
-client.on("message", async (msg) => {
+client.on("message_create", async (msg) => {
   try {
-    // Skip if bot is OFF, message is from you, empty, or from a group
-    if (!isBotEnabled || msg.fromMe || !msg.body) return;
+    // Allow your own messages only if they start with "!bot " (prevents infinite loop)
+    const isSelfTest = msg.fromMe && msg.body.startsWith("Snoopy ");
+    if (!isBotEnabled || !msg.body || (msg.fromMe && !isSelfTest)) return;
 
     const chat = await msg.getChat();
     if (chat.isGroup) return;
@@ -79,18 +80,21 @@ client.on("message", async (msg) => {
       }
     }
 
-    // Only reply to whitelisted numbers
-    if (allowedNumbers.length > 0 && !allowedNumbers.includes(sender)) {
+    // Only reply to whitelisted numbers (self-test messages are always allowed)
+    if (!isSelfTest && allowedNumbers.length > 0 && !allowedNumbers.includes(sender)) {
       console.log(`Ignored message from: ${sender}`);
       return;
     }
 
-    console.log(`[${sender}]: "${msg.body}"`);
+    const userText = isSelfTest ? msg.body.slice(5).trim() : msg.body;
+    if (!userText) return;
+
+    console.log(`[${sender}]: "${userText}"`);
 
     await chat.sendStateTyping();
     await sleep(2500);
 
-    const reply = await generateAIResponse(sender, msg.body);
+    const reply = await generateAIResponse(sender, userText);
     await msg.reply(reply);
 
     console.log(`[Replied to ${sender}]: "${reply}"`);

@@ -3,7 +3,7 @@ import { MY_PERSONA } from "../config/persona.js";
 
 const openai = new OpenAI({
   apiKey: process.env.Snoopy_Bot,
-  baseURL: "https://api.x.ai/v1",
+  baseURL: "https://api.groq.com/openai/v1",
 });
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
@@ -28,7 +28,7 @@ export async function generateAIResponse(
     }
 
     const completion = await openai.chat.completions.create({
-      model: "grok-3-mini",
+      model: "openai/gpt-oss-120b",
       messages: history,
       temperature: 0.8,
       max_tokens: 300,
@@ -40,7 +40,7 @@ export async function generateAIResponse(
     history.push({ role: "assistant", content: reply });
     return reply;
   } catch (error) {
-    console.error("Grok API Error:", error);
+    console.error("Groq API Error:", error);
     return "hey, phone is glitching a bit, will text you later!";
   }
 }
