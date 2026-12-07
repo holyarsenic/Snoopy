@@ -28,25 +28,15 @@ Generate replies, understand message context, and communicate across social plat
        |
 03  AI GENERATES RESPONSE
        |
-04  REVIEW / EDIT
-       |
-05  SEND MESSAGE
+04  SEND MESSAGE
 
-// 04 — TECH STACK
-
-COMPONENT| TECHNOLOGY
-Frontend| TBD
-Backend| TBD
-AI Integration| TBD
-Database| TBD
-
-// 05 — PROJECT STATUS
+// 04 — PROJECT STATUS
 
 "[ BUILD IN PROGRESS ]"
 
 Currently under development. More information, features, and documentation will be added as the project evolves.
 
-// 06 — CONTRIBUTING
+// 05 — CONTRIBUTING
 
 Interested in contributing?
 
