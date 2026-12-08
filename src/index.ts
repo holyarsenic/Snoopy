@@ -1,6 +1,6 @@
 import express from "express";
 import "dotenv/config";
-import pkg, { type Chat, type Message } from "whatsapp-web.js";
+import pkg, {type Chat, type Message} from "whatsapp-web.js";
 import qrcode from "qrcode-terminal";
 import { generateAIResponse } from "./services/ai.service.js";
 
@@ -71,9 +71,8 @@ client.on("ready", () => {
 
 client.on("message_create", async (msg) => {
   try {
-    // Allow your own messages only if they start with "Snoopy " (prevents infinite loop)
-    const selfPrefix = "Snoopy ";
-    const isSelfTest = msg.fromMe && msg.body.startsWith(selfPrefix);
+    // Allow your own messages only if they start with "!bot " (prevents infinite loop)
+    const isSelfTest = msg.fromMe && msg.body.startsWith("Snoopy ");
     if (!isBotEnabled || !msg.body || (msg.fromMe && !isSelfTest)) return;
 
     const chat = await msg.getChat();
@@ -97,7 +96,7 @@ client.on("message_create", async (msg) => {
       return;
     }
 
-    const userText = isSelfTest ? msg.body.slice(selfPrefix.length).trim() : msg.body;
+    const userText = isSelfTest ? msg.body.slice(5).trim() : msg.body;
     if (!userText) return;
 
     console.log(`[${sender}] queued: "${userText}"`);
@@ -138,25 +137,6 @@ client.on("message_create", async (msg) => {
   } catch (error) {
     console.error("Failed to handle message:", error);
   }
-});
-
-client.on("auth_failure", (msg) => {
-  console.error("WhatsApp auth failed:", msg);
-});
-
-client.on("disconnected", (reason) => {
-  console.warn("WhatsApp disconnected:", reason);
-  client.initialize();
-});
-
-process.on("SIGINT", async () => {
-  await client.destroy();
-  process.exit(0);
-});
-
-process.on("SIGTERM", async () => {
-  await client.destroy();
-  process.exit(0);
 });
 
 client.initialize();
