@@ -1,9 +1,7 @@
 import express from "express";
 import "dotenv/config";
-import path from "path";
 import pkg, { type Chat, type Message } from "whatsapp-web.js";
 import qrcode from "qrcode-terminal";
-import QRCode from "qrcode";
 import { generateAIResponse } from "./services/ai.service.js";
 
 const { Client, LocalAuth } = pkg;
@@ -12,8 +10,6 @@ const port = process.env.PORT || 3000;
 
 // Toggle state for auto-reply
 let isBotEnabled = true;
-let botStatus: "starting" | "qr" | "ready" | "disconnected" = "starting";
-let qrDataUrl: string | null = null;
 
 // Load allowed phone numbers
 const allowedNumbers = (process.env.ALLOWED_PHONE_NUMBERS || "").split(",").map((n) => n.trim()).filter(Boolean);
@@ -30,11 +26,9 @@ const pendingReplies = new Map<
   }
 >();
 
-// Serve UI & ON/OFF Control
-app.use(express.static(path.resolve(import.meta.dirname, "../public")));
-
-app.get("/api/status", (_req, res) => {
-  res.json({ isBotEnabled, botStatus, qrDataUrl });
+// ON/OFF Control
+app.get("/", (_req, res) => {
+  res.send(`WhatsApp AI Bot is ${isBotEnabled ? "ON" : "OFF"}`);
 });
 
 app.get("/on", (_req, res) => {
@@ -65,16 +59,12 @@ const client = new Client({
   },
 });
 
-client.on("qr", async (qr) => {
-  botStatus = "qr";
-  qrDataUrl = await QRCode.toDataURL(qr);
+client.on("qr", (qr) => {
   console.log("\nScan this QR code in WhatsApp (Settings > Linked Devices):\n");
   qrcode.generate(qr, { small: true });
 });
 
 client.on("ready", () => {
-  botStatus = "ready";
-  qrDataUrl = null;
   console.log("\nPersonal AI Bot is ONLINE!");
   console.log(`Allowed numbers: ${allowedNumbers.join(", ") || "All"}\n`);
 });
@@ -151,12 +141,10 @@ client.on("message_create", async (msg) => {
 });
 
 client.on("auth_failure", (msg) => {
-  botStatus = "disconnected";
   console.error("WhatsApp auth failed:", msg);
 });
 
 client.on("disconnected", (reason) => {
-  botStatus = "disconnected";
   console.warn("WhatsApp disconnected:", reason);
   client.initialize();
 });

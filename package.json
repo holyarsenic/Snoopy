@@ -2,26 +2,12 @@
   "name": "Snoopy",
   "version": "1.0.0",
   "description": "A WhatsApp chatbot that uses OpenAI's GPT-3.5-turbo model to generate witty, sarcastic, and humorous responses in a casual texting style.",
-  "main": "electron/main.js",
+  "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon",
     "build": "tsc",
-    "desktop": "tsc && electron electron/main.js",
-    "dist": "tsc && electron-builder"
-  },
-  "build": {
-    "appId": "com.rohan.snoopybot",
-    "productName": "Snoopy Bot",
-    "files": [
-      "dist/**/*",
-      "public/**/*",
-      "electron/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": "nsis"
-    }
+    "start": "tsx src/index.ts"
   },
   "repository": {
     "type": "git",
